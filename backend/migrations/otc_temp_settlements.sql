@@ -59,4 +59,6 @@ CREATE TABLE IF NOT EXISTS otc_temp_gas (
  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
  PRIMARY KEY(trade_id, role)
 );
+ALTER TABLE otc_temp_gas ADD COLUMN IF NOT EXISTS submitted_at TIMESTAMPTZ;
+UPDATE otc_temp_gas SET submitted_at=updated_at WHERE state='submitted' AND submitted_at IS NULL;
 CREATE INDEX IF NOT EXISTS otc_temp_gas_due ON otc_temp_gas(state, updated_at);
