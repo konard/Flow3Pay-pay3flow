@@ -3,12 +3,8 @@ use chrono::Utc;
 use serde_json::json;
 impl Service {
     pub(crate) async fn tick(&self) -> Result<()> {
-        if self.p2p_available() {
-            if let Err(error) = self.p2p_tick().await {
-                tracing::warn!(error=%error,"otc.p2p.tick_failed");
-            }
-        }
-        if !self.cfg.enabled {
+        let p2p_available = self.p2p_available();
+        if !self.cfg.enabled && !p2p_available {
             let pending = repo::workers::open_trades(&self.pool.get().await?).await?;
             if pending == 0 {
                 return Ok(());
@@ -19,6 +15,15 @@ impl Service {
         let mode = repo::workers::mode(&client).await?;
         if mode != self.cfg.demo {
             return Err(super::error::Error::Disabled);
+        }
+        drop(client);
+        if p2p_available {
+            if let Err(error) = self.p2p_tick().await {
+                tracing::warn!(error=%error,"otc.p2p.tick_failed");
+            }
+        }
+        if !self.cfg.enabled && repo::workers::open_trades(&self.pool.get().await?).await? == 0 {
+            return Ok(());
         }
         if !self.cfg.demo {
             self.observer_tick().await?;

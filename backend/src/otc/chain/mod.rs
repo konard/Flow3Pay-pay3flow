@@ -262,22 +262,6 @@ impl Service {
         )
     }
 
-    /// Signs and broadcasts a stablecoin transfer from a temporary wallet.
-    /// Fee, gas and nonce are read from both configured RPCs before signing.
-    pub(crate) async fn evm_temp_token_transfer(
-        &self,
-        material: &WalletMaterial,
-        net: &EvmNet,
-        token: &str,
-        to: &str,
-        amount: u128,
-    ) -> Result<String> {
-        let raw = self
-            .evm_sign_temp_token_transfer(material, net, token, to, amount)
-            .await?;
-        self.evm_send_raw(net, &raw).await
-    }
-
     /// Builds and signs an ERC-20 transfer without broadcasting it. Callers
     /// that need crash-safe retries persist these bytes and their hash first.
     pub(crate) async fn evm_sign_temp_token_transfer(
