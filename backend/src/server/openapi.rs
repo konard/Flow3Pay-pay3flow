@@ -2209,6 +2209,26 @@ fn response_schema(path: &str, method: &str) -> Value {
         ("/api/b2b/projects/{project_id}/tokens", "get") => array_schema("B2BToken"),
         ("/api/b2b/projects/{project_id}/tokens", "post") => schema_ref("B2BTokenCreated"),
         ("/api/otc/config", "get") => schema_ref("OtcConfig"),
+        ("/api/otc/balances", "get") => json!({
+            "type": "object",
+            "required": ["balances"],
+            "properties": {
+                "balances": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["chain", "symbol", "network", "amount", "state"],
+                        "properties": {
+                            "chain": { "type": "string", "example": "wallet" },
+                            "symbol": { "type": "string", "example": "USDT" },
+                            "network": { "type": "string", "example": "Solana" },
+                            "amount": { "type": "string", "nullable": true, "description": "Decimal balance when state is ok, otherwise null." },
+                            "state": { "type": "string", "enum": ["ok", "unverified", "unavailable"] }
+                        }
+                    }
+                }
+            }
+        }),
         ("/api/otc/wallet/challenge", "post") => schema_ref("OtcWalletChallenge"),
         ("/api/otc/wallet/proof", "post") => schema_ref("OtcWalletProof"),
         ("/api/otc/wallet/custody", "get" | "put") => schema_ref("OtcWalletCustodyPreference"),
@@ -2522,6 +2542,20 @@ mod tests {
             .as_str()
             .is_some_and(|value| !value.is_empty()));
         assert!(document["components"]["schemas"]["NewPayment"].is_object());
+    }
+
+    #[test]
+    fn documents_verified_wallet_balance_states() {
+        let document = api_document(true);
+        let get = &document["paths"]["/api/otc/balances"]["get"];
+        assert!(get["security"][0]["bearerAuth"].is_array());
+        let schema = &get["responses"]["200"]["content"]["application/json"]["schema"];
+        let fields = &schema["properties"]["balances"]["items"]["properties"];
+        assert_eq!(fields["amount"]["nullable"], true);
+        assert_eq!(
+            fields["state"]["enum"],
+            serde_json::json!(["ok", "unverified", "unavailable"])
+        );
     }
 
     #[test]
