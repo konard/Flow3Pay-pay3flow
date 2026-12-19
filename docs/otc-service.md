@@ -155,6 +155,12 @@ custody migration. Existing rows are preserved. This does not enable new
 sign-in methods or inventory observers. Solana addresses retain their case
 when binding wallets and when replaying the schema.
 
+To diagnose a failed proof, add `pay3flow_backend::otc::error=debug` to
+the backend `log_filter`. The `otc.database.failed` event identifies the
+SQLSTATE, table and constraint while the public error stays generic.
+The `otc.chain.solana_rpc_failed` event reports the method and numeric
+JSON-RPC error code without logging provider credentials or payloads.
+
 The frontend exposes proof-capable networks from `wallet_proof_chains` and
 lets a verified connected wallet read/update its preference. Missing
 preference is non-custodial. The saved setting is for subsequent accepted

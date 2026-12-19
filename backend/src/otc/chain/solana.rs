@@ -158,7 +158,12 @@ impl Service {
             .json()
             .await?;
         if body.get("error").is_some() || body.get("result").is_none() {
-            tracing::warn!(endpoint, method, params=%params, body=%body, "otc.chain.solana_rpc_failed");
+            // Provider URLs can contain access tokens and callers may submit signed transactions.
+            tracing::warn!(
+                method,
+                code = body["error"]["code"].as_i64(),
+                "otc.chain.solana_rpc_failed"
+            );
             return Err(invalid("Solana RPC failed"));
         }
         Ok(body["result"].clone())
