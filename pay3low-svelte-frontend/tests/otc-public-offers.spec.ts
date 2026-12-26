@@ -1147,6 +1147,16 @@ test("AML shows two wallet assessments without blocking the order or connection"
   await expect(wallet.getByRole("button", { name: /Disconnect NEAR/ })).toBeEnabled();
   score = 8;
   await expect(wallet.locator(".aml")).toHaveText("S", { timeout: 8000 });
+  const accent = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-accent)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(wallet.locator(".aml span")).toHaveCSS("background-color", accent);
+  await expect(wallet.locator(".aml span")).toHaveCSS("color", "rgb(21, 32, 22)");
   await wallet.locator(".aml").focus();
   await expect(wallet.locator(".aml")).toHaveAccessibleName(/alice.near.*8\/10 · Safe/);
   score = 1;

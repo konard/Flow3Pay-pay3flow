@@ -26,6 +26,6 @@
   .aml span { display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; font: 750 11px/1 var(--font-mono); }
   .aml[data-band="Danger"] span { background: #c52b3b; color: white; }
   .aml[data-band="Mistrust"] span { background: #f6c543; color: #362600; }
-  .aml[data-band="Safe"] span { background: #16804a; color: white; }
+  .aml[data-band="Safe"] span { background: var(--color-accent); color: #152016; }
   .aml:focus-visible { outline: var(--focus-ring-width) solid var(--color-focus); outline-offset: 1px; }
 </style>
