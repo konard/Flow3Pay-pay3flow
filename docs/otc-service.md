@@ -78,7 +78,9 @@ fragment. The phone posts `send` with `writer`, `network` and `address`. Repeati
 the same address is safe. Substituting another address or network is rejected.
 The original tab posts `read` with `reader` and receives a nullable `address`.
 Polling stops on local entry, receipt, expiry or closing the form. Both keys
-expire after five minutes. Expired rows are discarded on the next start.
+expire after five minutes. Opening a different QR link in the same phone tab
+closes the previous request and clears any unsent address, including when
+both codes use the same network. Expired rows are discarded on the next start.
 No order or account ID is stored with a suggestion. Only the usual authenticated
 confirmation can bind it to an order.
 

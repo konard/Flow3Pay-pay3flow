@@ -8,13 +8,14 @@
   import { request } from "$lib/otc/service";
   import { walletFamilyForNetwork } from "$lib/wallet-address";
 
-  let network = "", writer = "", address = "", connect = false;
+  let network = "", writer = "", address = "", connect = false, fragment = "";
   const controller = new AbortController();
   let valid = false, busy = false, sent = false, failed = false;
   $: say = (en: string, ru: string) => $locale === "ru" ? ru : en;
 
   onMount(() => {
-    const match = /^#(connect\/)?([a-z0-9-]+)\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.exec(location.hash);
+    fragment = location.hash;
+    const match = /^#(connect\/)?([a-z0-9-]+)\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.exec(fragment);
     if (!match || !walletFamilyForNetwork(match[2])) {
       failed = true;
       return;
@@ -38,7 +39,7 @@
   }
 
   async function send() {
-    if (!valid || busy) return;
+    if (!valid || busy || controller.signal.aborted || location.hash !== fragment) return;
     busy = true;
     failed = false;
     try {

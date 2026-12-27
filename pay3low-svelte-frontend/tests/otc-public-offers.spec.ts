@@ -1536,6 +1536,36 @@ test("a QR link cannot silently share a previously authorized wallet when the us
   await expect.poll(() => calls.some(c => c.path === "/wallet/aml" && c.body.address === ever)).toBe(true);
 });
 
+test("a new QR link in the same phone tab replaces the wallet request and payout destination", async ({ page }) => {
+  const nextWriter = "62c79b00-03d7-4413-8f52-ca4a2404751e";
+  const sends: unknown[] = [];
+  await page.addInitScript(() => {
+    localStorage.setItem("pay3flow-locale", "en");
+    Object.defineProperty(navigator, "mediaDevices", { value: undefined });
+  });
+  await page.route("**/api/otc/wallet/qr", route => {
+    sends.push(route.request().postDataJSON());
+    return route.fulfill({ json: { sent: true } });
+  });
+  await page.goto("/otc/receive#connect/ton/" + qrWriter);
+  const picker = page.locator("#wallet-connections");
+  await expect(picker.getByRole("button", { name: "Tonkeeper" })).toBeVisible();
+  await page.goto("/otc/receive#connect/near/" + nextWriter);
+  await expect(picker.getByRole("button", { name: "NEAR Wallet Selector" })).toBeVisible();
+  await expect(picker.getByRole("button", { name: "Tonkeeper" })).toHaveCount(0);
+  await page.goto("/otc/receive#ethereum/" + qrWriter);
+  await expect(picker).toHaveCount(0);
+  const field = page.getByRole("textbox");
+  await field.fill(eth);
+  await page.goto("/otc/receive#ethereum/" + nextWriter);
+  await expect(field).toHaveValue("");
+  expect(sends).toEqual([]);
+  await field.fill(trustEth);
+  await page.getByRole("button", { name: "Share address" }).click();
+  await expect(page.getByRole("status")).toContainText("confirm");
+  expect(sends).toEqual([{ action: "send", network: "ethereum", writer: nextWriter, address: trustEth }]);
+});
+
 test("the empty payout opens the QR scanner immediately and waits for address confirmation", async ({ page }) => {
   const { calls } = await setup(page, { funding: { qr: true, buyer: true, book: [] } });
   await page.locator(".bridgeForm .sideTabs").getByRole("button", { name: "Buy EVER" }).click();
